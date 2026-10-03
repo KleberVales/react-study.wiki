@@ -1,4 +1,31 @@
 # 1. HTML e CSS
+
+## 1.1 HTML
+### Basic Structure
+### Text Elements
+### Lists
+### Images and media
+### Forms
+### Semantic HTML
+### Tables
+### Generic Elements
+### Important Attributes
+
+## 1.2 CSS
+### How to Apply CSS
+### Selectors
+### Text and color properties
+### Units
+### Box Model (fundamental)
+### Display
+### Flexbox (essential)
+### Grid
+### Positioning
+### Responsiveness
+### CSS Variables
+### Basic Transitions and Animations
+### Specificity and cascading
+
 # 2. JavaScript
 # 3. Node.js e npm
 # 4. Asynchronization

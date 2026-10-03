@@ -27,8 +27,53 @@
 ### Specificity and cascading
 
 # 2. JavaScript
+
+## 1. Variables and Data Types
+## 2. Operators and Conditionals
+## 3. Functions
+## 4. Objects
+## 5. Arrays
+## 6. Destructuring
+## 7. Spread and Rest (`...`)
+## 8. Template Strings
+## 9. Optional Chaining
+## 10. Modules (`import` / `export`)
+## 11. Asynchronous JavaScript
+## 12. The DOM and Events (basic)
+## 13. Other Useful Topics
+
+
+
 # 3. Node.js e npm
+
+## 1. What is Node.js?
+## 2. Installing Node.js
+## 3. Basic Terminal Commands
+## 4. What is npm?
+## 5. Essential npm Commands
+## 6. The `package.json` File
+## 7. Other Important Files and Folders
+## 8. Semantic Versioning
+## 9. Creating a React Project
+## 10. Environment Variables
+## 11. Common Problems
+## 12. Optional: Node.js Itself
+
 # 4. Asynchronization
+
+## 1. Synchronous vs. Asynchronous
+## 2. How It Works: The Event Loop (Basic Idea)
+## 3. Callbacks (the Old Way)
+## 4. Promises
+## 5. `async` / `await` (the Modern Way)
+## 6. Error Handling
+## 7. The Fetch API
+## 8. Running Promises in Parallel
+## 9. Timers
+## 10. Common Mistakes
+## 11. Connection to React
+## 12. Advanced Topics (Later)
+
 
 ---
 

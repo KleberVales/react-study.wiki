@@ -1636,4 +1636,1248 @@ const [name, setName] = useState(props.name);
 
 # 6. Conditional rendering and lists with keys
 
+
+Real apps constantly decide **what to show** (logged in or not, loading or loaded, empty or full) and **how many to show** (a list of products, messages, users). These are two of the most common things you'll do in React.
+
+---
+
+# Part 1: Conditional Rendering
+
+In React there is no special template syntax like `v-if` or `*ngIf`. You use **plain JavaScript** (`if`, ternary, `&&`) to decide what JSX to return.
+
+## 1. `if` Statements (Outside JSX)
+
+Best for larger decisions, since you can use any statement:
+
+```jsx
+function Profile({ user }) {
+  if (!user) {
+    return <p>Please log in.</p>;
+  }
+
+  return <h1>Welcome, {user.name}!</h1>;
+}
+```
+
+This is called an **early return**. It keeps the main case unindented and easy to read.
+
+### Returning `null`
+
+A component can render **nothing** by returning `null`:
+
+```jsx
+function Banner({ message }) {
+  if (!message) return null;
+  return <div className="banner">{message}</div>;
+}
+```
+
+---
+
+## 2. Ternary Operator (`condition ? A : B`)
+
+The go-to choice **inside JSX** when you need one of two outputs:
+
+```jsx
+<p>{isLoggedIn ? "Welcome back!" : "Please sign in."}</p>
+
+{isLoggedIn ? <Dashboard /> : <Login />}
+```
+
+### Switching attributes and styles
+
+```jsx
+<button className={isActive ? "tab active" : "tab"}>Home</button>
+<input disabled={isLoading ? true : false} />   // simplify: disabled={isLoading}
+<div style={{ color: hasError ? "red" : "green" }}>Status</div>
+```
+
+### Multi-line ternary
+
+```jsx
+{isLoading ? (
+  <Spinner />
+) : (
+  <Content data={data} />
+)}
+```
+
+### Avoid nesting ternaries
+
+```jsx
+// Hard to read
+{status === "loading" ? <Spinner /> : status === "error" ? <Error /> : <Data />}
+```
+
+Use `if` statements or a variable instead (see below).
+
+---
+
+## 3. Logical AND (`&&`): Show or Nothing
+
+When there's no "else" case:
+
+```jsx
+{isAdmin && <AdminPanel />}
+{hasNotifications && <Badge count={count} />}
+{error && <p className="error">{error}</p>}
+```
+
+How it works: if the left side is truthy, JavaScript returns the right side. If it's falsy, it returns the left side, and React renders nothing for `false`, `null`, or `undefined`.
+
+### The `0` trap
+
+```jsx
+{count && <Badge />}        // if count is 0, it renders "0" on screen
+{count > 0 && <Badge />}    // right
+{!!count && <Badge />}      // right: converts to boolean
+{count ? <Badge /> : null}  // right
+```
+
+Same for empty strings and `NaN`. Always make the left side a **real boolean**.
+
+```jsx
+{items.length && <List />}      // renders 0 when empty
+{items.length > 0 && <List />}  // right
+```
+
+---
+
+## 4. Logical OR (`||`) and Nullish Coalescing (`??`)
+
+For **fallback values**:
+
+```jsx
+<p>{user.nickname || "Anonymous"}</p>      // falls back for "", 0, null, undefined
+<p>{user.age ?? "Unknown"}</p>             // falls back only for null/undefined
+```
+
+Use `??` when `0` or `""` are valid values.
+
+---
+
+## 5. Storing JSX in Variables
+
+Useful for multiple branches:
+
+```jsx
+function Status({ status }) {
+  let content;
+
+  if (status === "loading") {
+    content = <Spinner />;
+  } else if (status === "error") {
+    content = <ErrorMessage />;
+  } else if (status === "empty") {
+    content = <EmptyState />;
+  } else {
+    content = <DataTable />;
+  }
+
+  return <section>{content}</section>;
+}
+```
+
+---
+
+## 6. Lookup Objects and `switch`
+
+When mapping one value to many outputs, an object is cleaner than a chain of conditionals:
+
+```jsx
+const icons = {
+  success: <CheckIcon />,
+  warning: <WarningIcon />,
+  error: <ErrorIcon />,
+};
+
+function Alert({ type, message }) {
+  return (
+    <div className={`alert ${type}`}>
+      {icons[type]}
+      {message}
+    </div>
+  );
+}
+```
+
+`switch` also works inside a helper function:
+
+```jsx
+function renderStep(step) {
+  switch (step) {
+    case 1: return <StepOne />;
+    case 2: return <StepTwo />;
+    default: return <Done />;
+  }
+}
+
+return <div>{renderStep(currentStep)}</div>;
+```
+
+---
+
+## 7. Extracting Conditional Logic into Components
+
+If the conditions get messy, move them into a small component:
+
+```jsx
+function ItemStatus({ item }) {
+  if (item.isPacked) return <span>✓ Packed</span>;
+  return <span>Pending</span>;
+}
+
+<li>{item.name} <ItemStatus item={item} /></li>
+```
+
+---
+
+## 8. The Classic Trio: Loading, Error, Data
+
+Almost every data-fetching component has these states:
+
+```jsx
+function Users() {
+  const { data, isLoading, error } = useUsers();
+
+  if (isLoading) return <Spinner />;
+  if (error) return <p>Something went wrong: {error.message}</p>;
+  if (data.length === 0) return <p>No users found.</p>;
+
+  return (
+    <ul>
+      {data.map(user => <li key={user.id}>{user.name}</li>)}
+    </ul>
+  );
+}
+```
+
+Don't forget the **empty state**. Users should see a helpful message instead of a blank screen.
+
+---
+
+## 9. Conditional Rendering and State Preservation
+
+Important to understand: React preserves state **by position in the tree**.
+
+```jsx
+{isFancy ? <Counter isFancy /> : <Counter />}
+```
+
+Both branches render `<Counter>` in the same position, so React treats it as the **same component** and **keeps its state** when `isFancy` toggles.
+
+If you want it to **reset**, give each a different `key`:
+
+```jsx
+{isFancy ? <Counter key="fancy" /> : <Counter key="plain" />}
+```
+
+Conversely, rendering `null` in one branch **destroys** the component and its state:
+
+```jsx
+{show && <Counter />}   // Counter's state is lost every time show becomes false
+```
+
+If you only want to **hide** it while keeping state, use CSS (`display: none`) or lift the state up.
+
+---
+
+## 10. Conditional Rendering Cheat Sheet
+
+| Situation | Best tool |
+|---|---|
+| Show A or B | Ternary: `cond ? <A /> : <B />` |
+| Show A or nothing | `cond && <A />` |
+| Bail out early | `if (!x) return null;` |
+| Many branches | `if/else` with a variable, or lookup object |
+| Fallback value | `value ?? "default"` or `value \|\| "default"` |
+| Toggle class/style | Ternary in the attribute |
+| Complex logic | Extract a component |
+
+---
+
+# Part 2: Lists and Keys
+
+## 11. Rendering a List with `map`
+
+Convert an array into an array of JSX elements:
+
+```jsx
+const fruits = ["Apple", "Banana", "Cherry"];
+
+function FruitList() {
+  return (
+    <ul>
+      {fruits.map(fruit => (
+        <li key={fruit}>{fruit}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+React renders an array of elements just like separate siblings.
+
+### Lists of objects
+
+```jsx
+const products = [
+  { id: 1, name: "Keyboard", price: 49 },
+  { id: 2, name: "Mouse", price: 25 },
+  { id: 3, name: "Monitor", price: 199 },
+];
+
+<div className="grid">
+  {products.map(product => (
+    <ProductCard
+      key={product.id}
+      name={product.name}
+      price={product.price}
+    />
+  ))}
+</div>
+```
+
+### Implicit vs. explicit return in `map`
+
+```jsx
+// Parentheses: implicit return of JSX
+{items.map(item => (
+  <li key={item.id}>{item.name}</li>
+))}
+
+// Braces: you need `return`
+{items.map(item => {
+  const label = item.name.toUpperCase();
+  return <li key={item.id}>{label}</li>;
+})}
+```
+
+Forgetting `return` inside braces is a very common bug (nothing renders).
+
+---
+
+## 12. Filtering, Sorting, and Transforming
+
+Chain array methods **before** rendering:
+
+```jsx
+const visible = products
+  .filter(p => p.inStock)
+  .filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
+  .sort((a, b) => a.price - b.price);
+
+return (
+  <ul>
+    {visible.map(p => <li key={p.id}>{p.name}</li>)}
+  </ul>
+);
+```
+
+**Warning about `sort`:** it **mutates** the original array. Copy it first:
+
+```jsx
+const sorted = [...products].sort((a, b) => a.price - b.price);
+// or use toSorted() in modern environments
+const sorted2 = products.toSorted((a, b) => a.price - b.price);
+```
+
+Mutating state or props directly is a bug in React.
+
+### Showing an empty state
+
+```jsx
+{visible.length > 0 ? (
+  <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+) : (
+  <p>No products found.</p>
+)}
+```
+
+### Rendering a "nested" list
+
+```jsx
+{categories.map(category => (
+  <section key={category.id}>
+    <h2>{category.name}</h2>
+    <ul>
+      {category.items.map(item => (
+        <li key={item.id}>{item.name}</li>
+      ))}
+    </ul>
+  </section>
+))}
+```
+
+Each level of `map` needs its own `key` (unique among its **siblings**).
+
+---
+
+## 13. Keys: What and Why
+
+A **key** is a special string or number that identifies each item in a list across renders.
+
+```jsx
+<li key={product.id}>...</li>
+```
+
+### Why does React need it?
+
+When the list changes, React compares the old and new versions. Keys tell it **which item is which**, so it can:
+- Keep the right **state and DOM nodes** attached to the right item
+- Move, add, or remove only what changed
+- Avoid bugs where inputs, focus, or animations jump to the wrong item
+
+### What happens without keys?
+React shows a console warning ("Each child in a list should have a unique key") and falls back to using **position**. That can produce subtle, confusing bugs.
+
+### Example of a key bug
+
+A list of inputs without stable keys:
+
+```jsx
+// Using index as key
+{items.map((item, index) => (
+  <li key={index}>
+    <input defaultValue={item.name} />
+  </li>
+))}
+```
+
+If you delete the first item, React sees "the item at position 0 now has different data" and **reuses the input DOM node** at index 0. What you typed in the input of the deleted row may now appear in another row.
+
+With stable ids, React correctly removes the right node.
+
+---
+
+## 14. Rules for Keys
+
+### 1. Keys must be **unique among siblings**
+They don't need to be globally unique, only within the same array.
+
+```jsx
+// Fine: same keys in different lists
+<ul>{teamA.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+<ul>{teamB.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+```
+
+### 2. Keys must be **stable**
+The same item should get the same key on every render.
+
+```jsx
+// Wrong: new random key every render, so everything is recreated
+{items.map(item => <li key={Math.random()}>{item.name}</li>)}
+```
+
+### 3. Don't generate keys during render
+`Math.random()`, `crypto.randomUUID()`, and `Date.now()` inside `map` create new keys every render. Generate the id **once**, when the data is created:
+
+```jsx
+function handleAdd(text) {
+  setTodos([...todos, { id: crypto.randomUUID(), text }]);
+}
+```
+
+### 4. Keys go on the **outermost element** in `map`
+
+```jsx
+{products.map(p => (
+  <ProductCard key={p.id} {...p} />      // key on the component
+))}
+
+{products.map(p => (
+  <div key={p.id}>                       // key on the wrapper div
+    <h3>{p.name}</h3>
+    <p>{p.price}</p>
+  </div>
+))}
+```
+
+### 5. `key` is not a prop
+Your component doesn't receive it. If the child needs the id, pass it separately:
+
+```jsx
+<ProductCard key={p.id} id={p.id} />
+```
+
+---
+
+## 15. Where Do Keys Come From?
+
+| Source | Example |
+|---|---|
+| **Database / API ids** (best) | `user.id`, `product.sku` |
+| **Locally generated ids** | `crypto.randomUUID()` when creating the item |
+| **A unique field in the data** | email, username, slug (if guaranteed unique) |
+| **Index** (last resort) | `key={index}` |
+
+### When is the index acceptable?
+
+Using the array index is only safe when **all** of these are true:
+1. The list is **static** (never reordered, filtered, inserted into, or removed from)
+2. Items have **no state or inputs**
+3. Items have no stable id
+
+A fixed menu rendered from a constant array is a good example. For anything dynamic, use real ids.
+
+---
+
+## 16. Fragments with Keys
+
+If each item needs to render **multiple sibling elements** without a wrapper, use the long form of Fragment, because the shorthand `<>` can't take a key:
+
+```jsx
+import { Fragment } from "react";
+
+{terms.map(item => (
+  <Fragment key={item.id}>
+    <dt>{item.term}</dt>
+    <dd>{item.definition}</dd>
+  </Fragment>
+))}
+```
+
+---
+
+## 17. Updating Lists in State
+
+Immutable patterns using array methods (these tie into the earlier "array methods" topic):
+
+```jsx
+const [todos, setTodos] = useState([]);
+
+// Add
+setTodos([...todos, newTodo]);                       // to the end
+setTodos([newTodo, ...todos]);                       // to the start
+
+// Remove
+setTodos(todos.filter(t => t.id !== id));
+
+// Update one item
+setTodos(todos.map(t =>
+  t.id === id ? { ...t, done: !t.done } : t
+));
+
+// Insert at a position
+setTodos([...todos.slice(0, index), newTodo, ...todos.slice(index)]);
+
+// Clear
+setTodos([]);
+```
+
+Never use `push`, `splice`, or direct assignment on state arrays.
+
+---
+
+## 18. Complete Example
+
+```jsx
+import { useState } from "react";
+
+const initialTodos = [
+  { id: 1, text: "Learn JSX", done: true },
+  { id: 2, text: "Learn props", done: false },
+  { id: 3, text: "Learn lists", done: false },
+];
+
+function TodoApp() {
+  const [todos, setTodos] = useState(initialTodos);
+  const [filter, setFilter] = useState("all");
+
+  function toggle(id) {
+    setTodos(todos.map(t => (t.id === id ? { ...t, done: !t.done } : t)));
+  }
+
+  function remove(id) {
+    setTodos(todos.filter(t => t.id !== id));
+  }
+
+  const visible = todos.filter(t => {
+    if (filter === "done") return t.done;
+    if (filter === "pending") return !t.done;
+    return true;
+  });
+
+  return (
+    <div>
+      <div>
+        {["all", "pending", "done"].map(f => (
+          <button
+            key={f}
+            className={filter === f ? "active" : ""}
+            onClick={() => setFilter(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <p>Nothing here.</p>
+      ) : (
+        <ul>
+          {visible.map(todo => (
+            <li key={todo.id}>
+              <input
+                type="checkbox"
+                checked={todo.done}
+                onChange={() => toggle(todo.id)}
+              />
+              <span style={{ textDecoration: todo.done ? "line-through" : "none" }}>
+                {todo.text}
+              </span>
+              <button onClick={() => remove(todo.id)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p>{todos.filter(t => !t.done).length} remaining</p>
+    </div>
+  );
+}
+```
+
+This single example uses ternaries, early empty-state handling, `map` with keys, conditional styles, and immutable updates.
+
+---
+
+## 19. Keys Beyond Lists: Resetting State
+
+A `key` on **any** component tells React "this is a different instance." Changing the key **resets** the component's state:
+
+```jsx
+<Profile key={userId} userId={userId} />
+```
+
+When `userId` changes, React unmounts the old `Profile` and mounts a fresh one, clearing any form inputs or internal state. This is a clean alternative to writing `useEffect` code to reset state manually.
+
 # 7. Events: onClick, onChange, onSubmit
+
+
+**Events** are how users interact with your app: clicking, typing, submitting forms, hovering, pressing keys. In React you attach **event handlers** (functions) to elements, and those handlers usually update **state**, which updates the UI.
+
+> Note: these examples use `useState` to make events useful. You'll learn it in depth in the next topic. For now, read `const [x, setX] = useState(initial)` as "a value, and a function to change it."
+
+---
+
+## 1. Basic Syntax
+
+```jsx
+function LikeButton() {
+  function handleClick() {
+    alert("Liked!");
+  }
+
+  return <button onClick={handleClick}>Like</button>;
+}
+```
+
+### Differences from HTML
+
+| HTML | React (JSX) |
+|---|---|
+| `onclick="handle()"` | `onClick={handle}` |
+| Lowercase | **camelCase** (`onClick`, `onChange`, `onMouseEnter`) |
+| String of code | A **function** inside braces |
+
+### The most important rule: pass the function, don't call it
+
+```jsx
+<button onClick={handleClick}>OK</button>       // right: passes the function
+<button onClick={handleClick()}>Wrong</button>  // wrong: runs during render
+<button onClick={() => handleClick()}>OK</button> // right: arrow function wrapper
+```
+
+With `handleClick()`, the function runs **while rendering**, not on click. React is just receiving whatever the function returned (usually `undefined`).
+
+---
+
+## 2. Ways to Write Handlers
+
+```jsx
+// 1. Named function (best for anything non-trivial)
+function handleClick() {
+  console.log("clicked");
+}
+<button onClick={handleClick}>Click</button>
+
+// 2. Inline arrow function (fine for short logic)
+<button onClick={() => console.log("clicked")}>Click</button>
+
+// 3. Arrow function stored in a variable
+const handleClick = () => console.log("clicked");
+```
+
+Handlers are usually defined **inside** the component, so they can access props and state.
+
+**Naming conventions:**
+- Handler functions: `handleClick`, `handleSubmit`, `handleNameChange`
+- Props that receive handlers: `onClick`, `onSubmit`, `onDelete`
+
+---
+
+## 3. `onClick`
+
+Fires when the user clicks an element (mouse, touch, or keyboard activation on buttons).
+
+```jsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+1</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+```
+
+### Use the right element for clickable things
+
+```jsx
+<button onClick={handle}>Save</button>     // right: accessible, keyboard-friendly
+<div onClick={handle}>Save</div>           // avoid: not focusable, no keyboard support
+```
+
+Use `<button>` for actions and `<a>` / `<Link>` for navigation. A clickable `div` fails for keyboard and screen reader users.
+
+### Passing arguments to handlers
+
+Wrap the call in an arrow function:
+
+```jsx
+function handleDelete(id) {
+  console.log("Deleting", id);
+}
+
+{items.map(item => (
+  <li key={item.id}>
+    {item.name}
+    <button onClick={() => handleDelete(item.id)}>Delete</button>
+  </li>
+))}
+```
+
+Passing `onClick={handleDelete(item.id)}` would run it immediately for every item during render.
+
+### Passing handlers to child components
+
+```jsx
+function Parent() {
+  function handleSave() {
+    console.log("saved");
+  }
+  return <Child onSave={handleSave} />;
+}
+
+function Child({ onSave }) {
+  return <button onClick={onSave}>Save</button>;
+}
+```
+
+**Remember:** `onClick` on a **component** (`<Button onClick={...} />`) is just a prop. It only does something if the component passes it to a real element like `<button>`.
+
+---
+
+## 4. The Event Object
+
+Every handler receives an **event object** as its first argument.
+
+```jsx
+function handleClick(event) {
+  console.log(event.type);           // "click"
+  console.log(event.target);         // the element that was clicked
+  console.log(event.currentTarget);  // the element the handler is attached to
+}
+```
+
+React wraps the native browser event in a **SyntheticEvent**. It works the same across browsers and has the same interface as native events (`preventDefault`, `stopPropagation`, `target`, etc.). The native event is available as `event.nativeEvent` if you ever need it.
+
+### `target` vs. `currentTarget`
+
+```jsx
+<div onClick={handleClick}>
+  <button>Click me</button>
+</div>
+```
+
+If you click the button: `event.target` is the **button** (where the click happened), and `event.currentTarget` is the **div** (where the handler lives). For form fields, `event.target` is what you usually want.
+
+### Passing both the event and arguments
+
+```jsx
+<button onClick={(event) => handleDelete(event, item.id)}>Delete</button>
+```
+
+---
+
+## 5. `onChange` (Inputs)
+
+Fires when an input's value changes. **In React, `onChange` fires on every keystroke**, unlike the native HTML `change` event, which fires when the field loses focus.
+
+### Controlled input (the standard pattern)
+
+The input's value lives in **state**, and state is the single source of truth:
+
+```jsx
+function NameInput() {
+  const [name, setName] = useState("");
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <p>Hello, {name || "stranger"}!</p>
+    </div>
+  );
+}
+```
+
+The cycle: user types → `onChange` fires → state updates → React re-renders → input shows the new value.
+
+### Common mistake: `value` without `onChange`
+
+```jsx
+<input value={name} />   // read-only: the user can't type, and React warns you
+```
+
+If you set `value`, you **must** provide `onChange` (or `readOnly`). If you don't want to control it, use `defaultValue` for an initial value instead.
+
+### Different input types
+
+**Text, email, password, number, textarea, date** all use `event.target.value`:
+
+```jsx
+<textarea value={bio} onChange={e => setBio(e.target.value)} />
+<input type="number" value={age} onChange={e => setAge(Number(e.target.value))} />
+```
+
+`event.target.value` is **always a string**, even for `type="number"`. Convert it when needed.
+
+**Checkbox** uses `checked` and `event.target.checked`:
+
+```jsx
+const [agreed, setAgreed] = useState(false);
+
+<input
+  type="checkbox"
+  checked={agreed}
+  onChange={(e) => setAgreed(e.target.checked)}
+/>
+```
+
+**Radio buttons:**
+
+```jsx
+const [size, setSize] = useState("M");
+
+{["S", "M", "L"].map(option => (
+  <label key={option}>
+    <input
+      type="radio"
+      name="size"
+      value={option}
+      checked={size === option}
+      onChange={(e) => setSize(e.target.value)}
+    />
+    {option}
+  </label>
+))}
+```
+
+**Select:**
+
+```jsx
+const [country, setCountry] = useState("br");
+
+<select value={country} onChange={(e) => setCountry(e.target.value)}>
+  <option value="br">Brazil</option>
+  <option value="us">United States</option>
+</select>
+```
+
+In React, `<select>` uses a `value` prop on the **select itself**, not `selected` on the option.
+
+**File input** (always uncontrolled):
+
+```jsx
+<input type="file" onChange={(e) => setFile(e.target.files[0])} />
+```
+
+---
+
+## 6. Handling Multiple Inputs with One Handler
+
+Store the form in an object and use the input's `name` attribute:
+
+```jsx
+function SignupForm() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    newsletter: false,
+  });
+
+  function handleChange(event) {
+    const { name, value, type, checked } = event.target;
+    setForm({
+      ...form,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  }
+
+  return (
+    <form>
+      <input name="name" value={form.name} onChange={handleChange} />
+      <input name="email" value={form.email} onChange={handleChange} />
+      <input
+        type="checkbox"
+        name="newsletter"
+        checked={form.newsletter}
+        onChange={handleChange}
+      />
+    </form>
+  );
+}
+```
+
+Key ideas:
+- `[name]: value` is a **computed property name** (JavaScript), which sets the key dynamically
+- `...form` copies the other fields so they aren't lost (**immutability**)
+
+---
+
+## 7. `onSubmit` (Forms)
+
+Fires when a form is submitted, either by clicking a submit button **or by pressing Enter** inside a field.
+
+```jsx
+function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();   // stop the page from reloading
+    console.log({ email, password });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+
+      <label htmlFor="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+      />
+
+      <button type="submit">Log in</button>
+    </form>
+  );
+}
+```
+
+### Why `preventDefault()` matters
+
+By default, a browser form submission **reloads the page** and sends data to a URL. In a React app, you almost always want to stop that and handle the data yourself with JavaScript. Forgetting it is one of the most common beginner bugs: the page flashes and your state disappears.
+
+### Use `onSubmit` on the form, not `onClick` on the button
+
+```jsx
+<form onSubmit={handleSubmit}>...</form>      // right: works with Enter key too
+<button onClick={handleSubmit}>Send</button>  // misses Enter, bypasses validation
+```
+
+### Button types
+
+Inside a form, a `<button>` is a **submit** button by default.
+
+```jsx
+<button type="submit">Send</button>
+<button type="button" onClick={handleCancel}>Cancel</button>   // won't submit the form
+<button type="reset">Reset</button>
+```
+
+Always set `type="button"` for buttons that should **not** submit the form.
+
+### Reading form data without state: `FormData`
+
+For simple forms, you can skip controlled inputs and read values on submit:
+
+```jsx
+function handleSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  const data = Object.fromEntries(formData);
+  console.log(data);   // { email: "...", password: "..." }
+}
+
+<form onSubmit={handleSubmit}>
+  <input name="email" type="email" />
+  <input name="password" type="password" />
+  <button>Send</button>
+</form>
+```
+
+Inputs here are **uncontrolled** and need a `name`. This approach is also what libraries like **React Hook Form** build on.
+
+### Async submit with loading state
+
+```jsx
+async function handleSubmit(event) {
+  event.preventDefault();
+  setLoading(true);
+  setError(null);
+
+  try {
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) throw new Error("Invalid credentials");
+    // success: redirect or update state
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+<button type="submit" disabled={loading}>
+  {loading ? "Sending..." : "Log in"}
+</button>
+```
+
+Disabling the button during the request prevents duplicate submissions.
+
+### Form Actions (React 19, a preview)
+
+React 19 introduced an `action` prop on forms that can take a function, with hooks like `useActionState` and `useFormStatus`. `onSubmit` is still fully supported and is the right thing to learn first. Look at actions later, after you're comfortable with the basics.
+
+---
+
+## 8. Event Propagation (Bubbling)
+
+Events **bubble up**: after firing on the clicked element, they travel up through its parents.
+
+```jsx
+function App() {
+  return (
+    <div onClick={() => console.log("div")}>
+      <button onClick={() => console.log("button")}>Click</button>
+    </div>
+  );
+}
+// Clicking the button logs: "button", then "div"
+```
+
+### `stopPropagation()`: stop the event from reaching parents
+
+```jsx
+<button
+  onClick={(event) => {
+    event.stopPropagation();
+    console.log("button only");
+  }}
+>
+  Click
+</button>
+```
+
+Common use: a **delete button inside a clickable card**, where clicking delete shouldn't also open the card.
+
+```jsx
+<div className="card" onClick={openCard}>
+  <button
+    onClick={(e) => {
+      e.stopPropagation();
+      deleteCard();
+    }}
+  >
+    Delete
+  </button>
+</div>
+```
+
+### `preventDefault()` vs. `stopPropagation()`
+
+| Method | What it does | Typical use |
+|---|---|---|
+| `preventDefault()` | Cancels the browser's **default action** | Form submit, link navigation |
+| `stopPropagation()` | Stops the event from **bubbling** to parents | Nested clickable elements |
+
+They are **independent**. One doesn't do the other's job.
+
+### Capture phase
+Add `Capture` to the name (`onClickCapture`) to handle an event on the way **down**, before it reaches the target. This is rarely needed.
+
+---
+
+## 9. Other Common Events
+
+### Keyboard
+```jsx
+<input
+  onKeyDown={(e) => {
+    if (e.key === "Enter") handleSearch();
+    if (e.key === "Escape") handleClear();
+  }}
+/>
+```
+Events: `onKeyDown`, `onKeyUp`. Prefer `e.key` (like `"Enter"`, `"Escape"`, `"ArrowDown"`). Avoid the deprecated `onKeyPress` and `keyCode`.
+
+### Focus
+```jsx
+<input
+  onFocus={() => setFocused(true)}
+  onBlur={() => setFocused(false)}   // great for validating when the user leaves a field
+/>
+```
+
+### Mouse
+`onMouseEnter`, `onMouseLeave`, `onMouseDown`, `onMouseUp`, `onMouseMove`, `onDoubleClick`, `onContextMenu`
+
+```jsx
+<div
+  onMouseEnter={() => setHovered(true)}
+  onMouseLeave={() => setHovered(false)}
+>
+  Hover me
+</div>
+```
+For simple hover styling, CSS `:hover` is simpler and better than state.
+
+### Others
+- **Touch:** `onTouchStart`, `onTouchEnd`
+- **Drag and drop:** `onDragStart`, `onDrop`, `onDragOver`
+- **Scroll:** `onScroll`
+- **Clipboard:** `onCopy`, `onPaste`
+- **Pointer** (unifies mouse, touch, and pen): `onPointerDown`, `onPointerMove`
+
+Not every event exists on every element. For example, `onChange` doesn't apply to a `div`, and `onScroll` needs a scrollable element.
+
+---
+
+## 10. Typical Patterns
+
+### Toggle
+```jsx
+const [open, setOpen] = useState(false);
+
+<button onClick={() => setOpen(!open)}>Toggle</button>
+// safer when multiple updates may happen:
+<button onClick={() => setOpen(prev => !prev)}>Toggle</button>
+```
+
+### Search on Enter
+```jsx
+<input
+  value={query}
+  onChange={e => setQuery(e.target.value)}
+  onKeyDown={e => e.key === "Enter" && search(query)}
+/>
+```
+
+### Live filter
+```jsx
+const [search, setSearch] = useState("");
+const filtered = items.filter(i =>
+  i.name.toLowerCase().includes(search.toLowerCase())
+);
+
+<input value={search} onChange={e => setSearch(e.target.value)} />
+```
+
+### Confirm before deleting
+```jsx
+function handleDelete(id) {
+  if (window.confirm("Are you sure?")) {
+    setItems(items.filter(i => i.id !== id));
+  }
+}
+```
+
+### Child-to-parent communication
+```jsx
+function SearchBar({ onSearch }) {
+  const [text, setText] = useState("");
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSearch(text); }}>
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <button>Search</button>
+    </form>
+  );
+}
+```
+
+---
+
+## 11. Important Behavior to Understand
+
+### State updates are not immediate
+Inside a handler, state doesn't change until **after** the handler finishes and React re-renders.
+
+```jsx
+function handleClick() {
+  setCount(count + 1);
+  console.log(count);   // still the OLD value
+}
+```
+
+Calling `setCount(count + 1)` three times in a row adds **1**, not 3, because `count` is the same snapshot each time. To chain updates, use the **updater function**:
+
+```jsx
+setCount(prev => prev + 1);
+setCount(prev => prev + 1);
+setCount(prev => prev + 1);   // adds 3
+```
+
+React also **batches** multiple state updates in one handler into a single re-render.
+
+### Handlers run on events, not on render
+Handlers are the right place for **side effects** (API calls, logging, navigation). Rendering itself must stay pure.
+
+### Async handlers
+Handlers can be `async`:
+
+```jsx
+async function handleClick() {
+  const data = await fetchData();
+  setData(data);
+}
+```
+
+Just remember to handle errors with `try/catch`.
+
+### No more event pooling
+In old React (before 17), you couldn't use `event` after an `await`. This is **no longer a problem** in modern React, but you'll see old advice about `event.persist()`. It's not needed anymore.
+
+---
+
+## 12. Accessibility Tips
+
+- Use **`<button>`** for actions and **`<a>`** for navigation so keyboard and screen readers work automatically
+- Connect labels to inputs with **`htmlFor`** and **`id`**
+- If you must make a non-button element clickable, add `role="button"`, `tabIndex={0}`, and an `onKeyDown` handler for Enter and Space (better: just use a button)
+- Don't rely only on **hover** for important actions, because touch devices have no hover
+- Make sure form errors are announced (`aria-live`, `role="alert"`)
+
+

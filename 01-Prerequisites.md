@@ -793,5 +793,334 @@ Only if you want to go further (backend or fullstack):
 
 **Resources:** **nodejs.org/learn**, **docs.npmjs.com**, and the **Vite** docs at **vite.dev**.
 
-# 4. Assincronismo
+# 4. Asynchronization
+
+# Asynchronous JavaScript
+
+Asynchronous code lets JavaScript start a slow task (like a network request) and keep running other code while it waits. In React, almost everything involving data (APIs, databases, timers) is asynchronous, so this topic is essential.
+
+## 1. Synchronous vs. Asynchronous
+
+**Synchronous:** each line waits for the previous one to finish.
+
+```javascript
+console.log("1");
+console.log("2");
+console.log("3");
+// 1, 2, 3
+```
+
+**Asynchronous:** some tasks are started and finished later.
+
+```javascript
+console.log("1");
+setTimeout(() => console.log("2"), 1000);
+console.log("3");
+// 1, 3, 2
+```
+
+Even though the timeout is 1 second, `"3"` prints before `"2"`. JavaScript doesn't stop and wait.
+
+**Why it matters:** if JS waited for every API call, the page would freeze. Async keeps the UI responsive.
+
+
+## 2. How It Works: The Event Loop (Basic Idea)
+
+JavaScript is **single-threaded** (one thing at a time), but it handles waiting tasks cleverly:
+
+1. **Call stack**: where your code runs, line by line
+2. **Web APIs / background**: timers, network requests run here, outside the stack
+3. **Queue**: when a task finishes, its callback waits in line
+4. **Event loop**: moves callbacks from the queue to the stack when the stack is empty
+
+```javascript
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+console.log("C");
+// A, C, B  (even with 0ms, B waits until the stack is empty)
+```
+
+**Detail worth knowing:** Promise callbacks (microtasks) run **before** `setTimeout` callbacks (macrotasks).
+
+
+## 3. Callbacks (the Old Way)
+
+A function passed to another function, to be called when the work finishes.
+
+```javascript
+function getUser(id, callback) {
+  setTimeout(() => {
+    callback({ id, name: "Ana" });
+  }, 1000);
+}
+
+getUser(1, (user) => console.log(user));
+```
+
+**Problem: callback hell.** Nested async steps become hard to read:
+
+```javascript
+getUser(1, (user) => {
+  getPosts(user.id, (posts) => {
+    getComments(posts[0].id, (comments) => {
+      // deeper and deeper...
+    });
+  });
+});
+```
+
+Promises were created to fix this.
+
+
+## 4. Promises
+
+A **Promise** represents a value that will exist in the future. It has three states:
+
+- **Pending**: still working
+- **Fulfilled**: finished successfully
+- **Rejected**: failed
+
+```javascript
+const promise = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    const success = true;
+    if (success) resolve("Data loaded");
+    else reject("Something went wrong");
+  }, 1000);
+});
+
+promise
+  .then(result => console.log(result))   // runs on success
+  .catch(error => console.error(error))  // runs on failure
+  .finally(() => console.log("Done"));   // runs always
+```
+
+**Chaining** flattens callback hell:
+
+```javascript
+getUser(1)
+  .then(user => getPosts(user.id))
+  .then(posts => getComments(posts[0].id))
+  .then(comments => console.log(comments))
+  .catch(error => console.error(error));
+```
+
+Most of the time you **consume** promises (from `fetch`, Axios) rather than create them.
+
+## 5. `async` / `await` (the Modern Way)
+
+Syntax built on top of promises that makes async code look synchronous.
+
+```javascript
+async function loadData() {
+  const response = await fetch("https://api.example.com/users");
+  const data = await response.json();
+  return data;
+}
+```
+
+**Rules:**
+- `await` only works inside an `async` function (or at the top level of ES modules)
+- `await` pauses **that function** until the promise settles, not the whole program
+- An `async` function **always returns a promise**
+
+Arrow function version:
+
+```javascript
+const loadData = async () => {
+  const response = await fetch(url);
+  return response.json();
+};
+```
+
+## 6. Error Handling
+
+With `async/await`, use `try/catch/finally`:
+
+```javascript
+async function loadUsers() {
+  try {
+    const response = await fetch("https://api.example.com/users");
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Failed:", error.message);
+  } finally {
+    console.log("Request finished");
+  }
+}
+```
+
+**Important gotcha:** `fetch` only rejects on **network failures**. A 404 or 500 response is **not** an error to `fetch`, so you must check `response.ok` yourself. (Axios throws on these automatically.)
+
+
+## 7. The Fetch API
+
+Built into browsers for HTTP requests.
+
+```javascript
+// GET
+const response = await fetch("https://api.example.com/users");
+const users = await response.json();
+
+// POST
+const response = await fetch("https://api.example.com/users", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Ana", age: 25 })
+});
+```
+
+Other methods: `PUT`, `PATCH`, `DELETE`.
+
+Know the basics of HTTP too: methods, status codes (200, 201, 400, 401, 404, 500), headers, and JSON.
+
+
+## 8. Running Promises in Parallel
+
+**Sequential** (slow, each waits for the previous):
+
+```javascript
+const users = await getUsers();
+const products = await getProducts();
+```
+
+**Parallel** (faster, when requests are independent):
+
+```javascript
+const [users, products] = await Promise.all([
+  getUsers(),
+  getProducts()
+]);
+```
+
+Other helpers:
+
+| Method | Behavior |
+|---|---|
+| `Promise.all` | Waits for all; **fails if any fails** |
+| `Promise.allSettled` | Waits for all; gives each result, success or failure |
+| `Promise.race` | Returns the first one to finish |
+| `Promise.any` | Returns the first one to **succeed** |
+
+
+## 9. Timers
+
+```javascript
+const timeoutId = setTimeout(() => console.log("Once"), 2000);
+clearTimeout(timeoutId);   // cancel it
+
+const intervalId = setInterval(() => console.log("Repeat"), 1000);
+clearInterval(intervalId); // stop it
+```
+
+In React, always **clear timers in the `useEffect` cleanup**, or you'll get memory leaks and bugs.
+
+
+## 10. Common Mistakes
+
+**Forgetting `await`:**
+```javascript
+const data = fetch(url).json();       // wrong
+const data = await (await fetch(url)).json();  // right
+```
+
+**Using `await` inside `forEach`** (it doesn't wait):
+```javascript
+// wrong
+items.forEach(async (item) => { await save(item); });
+
+// right: sequential
+for (const item of items) { await save(item); }
+
+// right: parallel
+await Promise.all(items.map(item => save(item)));
+```
+
+**Not handling errors:** unhandled rejections crash silently or break the app.
+
+**Forgetting `response.ok`** with `fetch`.
+
+
+## 11. Connection to React
+
+This is where it all comes together:
+
+```jsx
+import { useState, useEffect } from "react";
+
+function Users() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function loadUsers() {
+      try {
+        const response = await fetch("https://api.example.com/users");
+        if (!response.ok) throw new Error("Request failed");
+        setUsers(await response.json());
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadUsers();
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+
+  return (
+    <ul>
+      {users.map(user => <li key={user.id}>{user.name}</li>)}
+    </ul>
+  );
+}
+```
+
+**Notes:**
+- The function passed to `useEffect` **cannot be `async` directly**, so define an async function inside and call it
+- You'll always manage three states: **loading**, **error**, **data**
+- Later, **TanStack Query** will handle most of this for you
+
+
+## 12. Advanced Topics (Later)
+
+- **AbortController**: cancel requests (avoids race conditions in React)
+- **Axios**: popular alternative to `fetch`
+- **Debouncing**: waiting before firing a request (search inputs)
+- **Race conditions** in effects
+- **Async iterators** and **generators** (rarely needed)
+- **Web Workers**
+
+
+## What to Prioritize
+
+1. Understand sync vs. async and the basic event loop
+2. Promises: `.then`, `.catch`, `.finally`
+3. **`async/await` with `try/catch`** (most important)
+4. `fetch` with `response.ok` and JSON
+5. `Promise.all`
+6. `setTimeout` and `setInterval` with cleanup
+
+
+## Suggested Practice
+
+1. Predict the output order of code mixing `console.log`, `setTimeout`, and promises
+2. Build a function that returns a promise resolving after N seconds (a "sleep" function)
+3. Fetch data from a public API (**PokéAPI**, **ViaCEP**, **JSONPlaceholder**) and display it
+4. Handle errors: request a wrong URL and show a friendly message
+5. Fetch from 3 endpoints at once with `Promise.all`
+6. Build a search box that calls an API as you type
+
+**Resources:** **javascript.info** (Promises, async/await chapters), **MDN: Using Promises**, and **Jake Archibald's event loop talk** ("In The Loop") on YouTube.
+
 

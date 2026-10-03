@@ -1,12 +1,58 @@
 # 1. What is React and why use it (componentization, virtual DOM)
 
+## 1. The Problem React Solves
+## 2. Declarative vs. Imperative
+## 3. Componentization
+## 4. The Virtual DOM
+## 5. JSX
+## 6. One-Way Data Flow
+## 7. Why Use React
+## 8. Trade-offs (When Not to Use It)
+## 9. React vs. Others (Quick Comparison)
+
 # 2. Creating a project (Vite is the most recommended option today)
 
 # 3. JSX: syntax, expressions, rules
 
+## 1. What JSX Looks Like
+## 2. Basic Syntax Rules
+## 3. Expressions with `{ }`
+## 4. Double Curly Braces: Inline Styles
+## 5. Conditional Rendering
+## 6. Rendering Lists
+## 7. Passing Props
+## 8. Events in JSX
+## 9. Comments in JSX
+## 10. Whitespace Behavior
+## 11. Special Characters
+## 12. JSX Is Safe from Injection
+## 13. JSX Is an Expression
+
+
 # 4. Components: functional, composition, reusability
 
+## 1. What Is a Component?
+## 2. Functional Components
+## 3. Rules of Components
+## 4. Props: Passing Data to Components
+## 5. The `children` Prop
+## 6. Composition
+## 7. Reusability
+## 8. When to Split a Component
+## 9. Component Organization
+## 10. Common Patterns (Preview)
+
 # 5. Props: data passing, children, default values
+
+## 1. What Are Props?
+## 2. Passing Data
+## 3. Props Are Read-Only
+## 4. Default Values
+## 5. The `children` Prop
+## 6. Passing Functions (Callbacks) as Props
+## 7. Forwarding Extra Props with `...rest`
+## 8. Special Props You Can't Read
+## 9. Props Design Tips
 
 # 6. Conditional rendering and lists with keys
 

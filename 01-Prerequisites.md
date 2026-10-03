@@ -599,4 +599,199 @@ If you want to start React soon, make sure you're comfortable with these first:
 
 
 # 3. Node.js e npm
+
+
+You don't need to master Node.js to learn React, but you'll use it as your development tool every day. Here's what to know.
+
+
+## 1. What is Node.js?
+
+Node.js lets you run JavaScript **outside the browser**, using the same V8 engine that powers Chrome.
+
+**What it does for a React developer:**
+- Runs your local development server (Vite, Next.js)
+- Installs libraries
+- Builds your project for production
+- Runs tests and linters
+
+React itself runs in the browser. Node is the tooling around it.
+
+
+## 2. Installing Node.js
+
+- Download the **LTS** (Long Term Support) version from **nodejs.org**
+- Or use a version manager (recommended for flexibility): **nvm** (Mac/Linux), **nvm-windows**, or **fnm**
+
+Verify the installation:
+
+```bash
+node -v
+npm -v
+```
+
+
+## 3. Basic Terminal Commands
+
+You'll need these to navigate and run projects:
+
+```bash
+pwd            # show current folder
+ls             # list files (dir on Windows CMD)
+cd folder      # enter a folder
+cd ..          # go back one level
+mkdir name     # create a folder
+```
+
+Useful shortcuts: **Tab** (autocomplete), **Ctrl + C** (stop a running process), **↑** (previous command).
+
+
+## 4. What is npm?
+
+**npm** (Node Package Manager) comes bundled with Node.js. It does two things:
+- A **registry**: a huge online library of open-source packages (React itself is one)
+- A **command-line tool** to install and manage them
+
+Alternatives you'll see: **yarn**, **pnpm** (faster and saves disk space), and **bun**. They all work similarly, so learning npm is enough.
+
+
+## 5. Essential npm Commands
+
+```bash
+   npm init -y                  # create a package.json
+   npm install                  # install all dependencies of a project
+   npm install axios            # install a package
+   npm install -D vitest        # install as a dev dependency
+   npm uninstall axios          # remove a package
+   npm run dev                  # run a script
+   npm run build                # build for production
+   npm update                   # update packages
+   npx create-something         # run a package without installing it globally
+```
+
+`npm install` can be shortened to `npm i`.
+
+
+## 6. The `package.json` File
+
+The "identity card" of your project. Here's a typical one from a Vite + React project:
+
+```json
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
+```
+
+- **`scripts`**: shortcuts you run with `npm run <name>`
+- **`dependencies`**: packages needed for the app to run
+- **`devDependencies`**: packages only needed during development (build tools, tests, linters)
+
+
+## 7. Other Important Files and Folders
+
+| Item | What it is |
+|---|---|
+| `node_modules/` | Where all installed packages live. Huge, never edit it, never commit it |
+| `package-lock.json` | Locks exact versions so everyone gets the same install. **Do** commit it |
+| `.gitignore` | Lists what Git should ignore (must include `node_modules`) |
+| `.env` | Environment variables like API URLs and keys. Never commit secrets |
+
+If `node_modules` breaks, the classic fix is to delete it and run `npm install` again.
+
+
+## 8. Semantic Versioning
+
+Versions look like `18.3.1` = **major.minor.patch**
+
+- **Patch** (18.3.**1**): bug fixes
+- **Minor** (18.**3**.0): new features, backward compatible
+- **Major** (**18**.0.0): breaking changes
+
+Symbols in `package.json`:
+- `^18.3.1`: accepts minor and patch updates (most common)
+- `~18.3.1`: accepts only patch updates
+- `18.3.1`: exact version
+
+
+## 9. Creating a React Project
+
+```bash
+npm create vite@latest my-app -- --template react
+cd my-app
+npm install
+npm run dev
+```
+
+This starts a dev server (usually at `http://localhost:5173`) with **hot reload**: the page updates as you save.
+
+
+## 10. Environment Variables
+
+Used for API URLs and configuration that change between environments:
+
+```bash
+# .env
+VITE_API_URL=https://api.example.com
+```
+
+```javascript
+// in your code (Vite)
+const url = import.meta.env.VITE_API_URL;
+```
+
+In Vite, variables must start with `VITE_` to be exposed. **Never put secrets in frontend env variables**: anything shipped to the browser is visible to users.
+
+
+## 11. Common Problems
+
+- **`command not found: npm`**: Node isn't installed or isn't in your PATH
+- **Port already in use**: another server is running; stop it or use another port
+- **Dependency conflicts**: read the error, try `npm install --legacy-peer-deps` as a last resort
+- **Weird errors after switching branches**: delete `node_modules` and reinstall
+- **Permission errors**: avoid `sudo npm`; use nvm instead
+
+
+## 12. Optional: Node.js Itself
+
+Only if you want to go further (backend or fullstack):
+
+- Running scripts: `node file.js`
+- CommonJS (`require`) vs ES Modules (`import`)
+- Built-in modules: `fs`, `path`, `http`
+- Building APIs with **Express**, **Fastify**, or **NestJS**
+- Connecting to databases
+
+
+## What to Prioritize
+
+1. Install Node (LTS) and check versions
+2. Basic terminal navigation
+3. `npm install`, `npm run dev`, `npm run build`
+4. Understand `package.json` and `node_modules`
+5. Use `.env` and `.gitignore` correctly
+
+
+## Suggested Practice
+
+1. Install Node and create a Vite + React project from scratch
+2. Install a package (like `axios` or `dayjs`) and see how `package.json` changes
+3. Add a custom script to `package.json` and run it
+4. Delete `node_modules`, then restore it with `npm install`
+5. Create a `.env` file and read a variable in your code
+
+**Resources:** **nodejs.org/learn**, **docs.npmjs.com**, and the **Vite** docs at **vite.dev**.
+
 # 4. Assincronismo
+

@@ -1641,7 +1641,7 @@ Real apps constantly decide **what to show** (logged in or not, loading or loade
 
 ---
 
-# Part 1: Conditional Rendering
+## Part 1: Conditional Rendering
 
 In React there is no special template syntax like `v-if` or `*ngIf`. You use **plain JavaScript** (`if`, ternary, `&&`) to decide what JSX to return.
 
@@ -1661,7 +1661,7 @@ function Profile({ user }) {
 
 This is called an **early return**. It keeps the main case unindented and easy to read.
 
-### Returning `null`
+#### Returning `null`
 
 A component can render **nothing** by returning `null`:
 
@@ -1684,7 +1684,7 @@ The go-to choice **inside JSX** when you need one of two outputs:
 {isLoggedIn ? <Dashboard /> : <Login />}
 ```
 
-### Switching attributes and styles
+#### Switching attributes and styles
 
 ```jsx
 <button className={isActive ? "tab active" : "tab"}>Home</button>
@@ -1692,7 +1692,7 @@ The go-to choice **inside JSX** when you need one of two outputs:
 <div style={{ color: hasError ? "red" : "green" }}>Status</div>
 ```
 
-### Multi-line ternary
+#### Multi-line ternary
 
 ```jsx
 {isLoading ? (
@@ -1702,7 +1702,7 @@ The go-to choice **inside JSX** when you need one of two outputs:
 )}
 ```
 
-### Avoid nesting ternaries
+#### Avoid nesting ternaries
 
 ```jsx
 // Hard to read

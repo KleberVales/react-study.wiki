@@ -106,21 +106,13 @@ Types of `input` to know: `text`, `email`, `password`, `number`, `date`, `checkb
 Use the right tag for each function, instead of `div` for everything:
 
 | Tag | Usage |
-
 |---|---|
-
 | `header` | Header |
-
 | `nav` | Navigation menu |
-
 | `main` | Main content |
-
 | `section` | Content section |
-
 | `article` | Standalone content |
-
 | `aside` | Sidebar content |
-
 | `footer` | Footer |
 
 This improves accessibility and SEO.

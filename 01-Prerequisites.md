@@ -322,5 +322,283 @@ Understanding which rule wins when there is a conflict:
 
 
 # 2. JavaScript
+
+
+React is "just JavaScript" with some extra syntax on top. The better you know JS, the easier React feels. Here's what to master, in order of importance.
+
+---
+
+## 1. Variables and Data Types
+
+```javascript
+const name = "Ana";      // cannot be reassigned (use by default)
+let age = 25;            // can be reassigned
+// avoid var
+```
+
+**Primitive types:** `string`, `number`, `boolean`, `null`, `undefined`
+
+**Complex types:** `object`, `array`, `function`
+
+**Key concept:** primitives are copied by value, objects and arrays are passed by **reference**. This is the root of many React bugs (like mutating state).
+
+---
+
+## 2. Operators and Conditionals
+
+```javascript
+// Equality: always use === (strict)
+5 === "5"   // false
+5 == "5"    // true (avoid)
+
+// Conditionals
+if (age >= 18) { } else { }
+
+// Ternary (used constantly in JSX)
+const status = age >= 18 ? "adult" : "minor";
+
+// Logical operators
+isLoggedIn && showDashboard();   // runs only if true
+const user = name || "Guest";    // fallback if falsy
+const city = address ?? "Unknown"; // fallback only if null/undefined
+```
+
+**Truthy/falsy:** falsy values are `false`, `0`, `""`, `null`, `undefined`, `NaN`. Everything else is truthy.
+
+---
+
+## 3. Functions
+
+```javascript
+// Declaration
+function sum(a, b) {
+  return a + b;
+}
+
+// Arrow function (the standard in React)
+const sum = (a, b) => a + b;
+
+// Default parameters
+const greet = (name = "Guest") => `Hello, ${name}`;
+```
+
+**Concepts to understand:**
+- Return values and implicit returns
+- Functions as values (you can pass them as arguments)
+- **Callbacks**: functions passed to other functions (e.g., `onClick={handleClick}`)
+- **Higher-order functions**: functions that receive or return functions
+- **Closures**: a function remembers variables from where it was created (essential for understanding hooks)
+
+```javascript
+function counter() {
+  let count = 0;
+  return () => ++count;   // remembers "count"
+}
+const next = counter();
+next(); // 1
+next(); // 2
+```
+
+---
+
+## 4. Objects
+
+```javascript
+const user = {
+  name: "Ana",
+  age: 25,
+  address: { city: "São Paulo" },
+  greet() { return `Hi, ${this.name}`; }
+};
+
+user.name;            // dot notation
+user["age"];          // bracket notation
+user.address.city;    // nested
+```
+
+Useful methods: `Object.keys()`, `Object.values()`, `Object.entries()`
+
+---
+
+## 5. Arrays
+
+The basics: indexing, `push`, `pop`, `length`, `slice`, `splice`, `join`, `includes`.
+
+The most important ones for React are the **iteration methods** (`map`, `filter`, `find`, `reduce`, `some`, `every`), which we covered earlier.
+
+---
+
+## 6. Destructuring
+
+Extracts values from objects and arrays into variables. You'll see this in nearly every React component.
+
+```javascript
+// Objects
+const { name, age } = user;
+const { name: userName } = user;      // rename
+const { city = "N/A" } = user.address; // default value
+
+// Arrays
+const [first, second] = [10, 20];
+
+// In function parameters (this is how props work)
+const Card = ({ title, price }) => { };
+
+// useState uses array destructuring
+const [count, setCount] = useState(0);
+```
+
+---
+
+## 7. Spread and Rest (`...`)
+
+```javascript
+// Spread: copy/merge arrays and objects
+const newArray = [...oldArray, 4];
+const newUser = { ...user, age: 26 };   // copy and override
+
+// Rest: collect the remaining values
+const sumAll = (...numbers) => numbers.reduce((a, b) => a + b, 0);
+const { name, ...others } = user;
+```
+
+**Why it matters:** in React you never mutate state directly. You create a new copy with spread.
+
+```javascript
+setUser({ ...user, age: 26 });
+setItems([...items, newItem]);
+```
+
+---
+
+## 8. Template Strings
+
+```javascript
+const message = `Hello, ${name}! You are ${age} years old.`;
+```
+
+Supports multiple lines and any JS expression inside `${}`.
+
+---
+
+## 9. Optional Chaining
+
+Prevents errors when accessing properties that might not exist:
+
+```javascript
+user?.address?.city        // undefined instead of throwing an error
+users?.[0]?.name
+callback?.()               // calls only if it exists
+```
+
+Very common when working with API data that hasn't loaded yet.
+
+---
+
+## 10. Modules (`import` / `export`)
+
+```javascript
+// utils.js
+export const sum = (a, b) => a + b;     // named export
+export default function format() { }    // default export
+
+// app.js
+import format, { sum } from "./utils.js";
+import React from "react";
+```
+
+In React, each component usually lives in its own file and uses `export default`.
+
+---
+
+## 11. Asynchronous JavaScript
+
+Essential for calling APIs.
+
+```javascript
+// Promises
+fetch("https://api.example.com/users")
+  .then(response => response.json())
+  .then(data => console.log(data))
+  .catch(error => console.error(error));
+
+// async/await (cleaner, preferred)
+async function getUsers() {
+  try {
+    const response = await fetch("https://api.example.com/users");
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+**Concepts to understand:**
+- JavaScript is single-threaded, but non-blocking
+- The **event loop** (at a basic level)
+- `setTimeout` and `setInterval`
+- `Promise.all` for parallel requests
+
+---
+
+## 12. The DOM and Events (basic)
+
+Even though React abstracts the DOM, understanding it helps a lot.
+
+```javascript
+const button = document.querySelector("#btn");
+button.addEventListener("click", (event) => {
+  console.log("Clicked!");
+});
+```
+
+Know these ideas: elements, selecting, events, the `event` object, `preventDefault()`, and event bubbling.
+
+---
+
+## 13. Other Useful Topics
+
+- **Immutability**: creating new data instead of changing existing data
+- **Scope**: global, function, and block scope (`let`/`const`)
+- **`this` keyword**: less needed in modern React, but good to know
+- **Classes**: only basic knowledge needed (old React used class components)
+- **JSON**: `JSON.stringify()` and `JSON.parse()`
+- **`localStorage`**: saving data in the browser
+- **Error handling**: `try/catch/finally`
+- **Date and Math objects**
+
+---
+
+## What to Prioritize
+
+If you want to start React soon, make sure you're comfortable with these first:
+
+1. Arrow functions
+2. Array methods (`map`, `filter`)
+3. Destructuring
+4. Spread operator
+5. `async/await` and `fetch`
+6. Modules (`import`/`export`)
+7. Ternary and `&&`
+8. Optional chaining
+
+---
+
+## Suggested Practice
+
+1. **Calculator** or **tip calculator**: functions, conditionals, DOM
+2. **To-do list** (vanilla JS): arrays, objects, events, `localStorage`
+3. **Weather or country app**: `fetch`, `async/await`, JSON, DOM updates
+4. **Quiz game**: arrays, objects, state tracking
+5. Solve small exercises on **Codewars** or **freeCodeCamp** using array methods
+
+**Great resources:**
+- **javascript.info**: the best free, in-depth guide
+- **MDN Web Docs**: reference documentation
+- **freeCodeCamp**: JavaScript Algorithms and Data Structures course
+- **Eloquent JavaScript**: free online book
+
+
 # 3. Node.js e npm
 # 4. Assincronismo

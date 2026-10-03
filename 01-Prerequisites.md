@@ -867,8 +867,6 @@ Only if you want to go further (backend or fullstack):
 
 # 4. Asynchronization
 
-# Asynchronous JavaScript
-
 Asynchronous code lets JavaScript start a slow task (like a network request) and keep running other code while it waits. In React, almost everything involving data (APIs, databases, timers) is asynchronous, so this topic is essential.
 
 ## 1. Synchronous vs. Asynchronous

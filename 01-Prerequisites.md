@@ -15,8 +15,6 @@
 
 # 1. HTML e CSS
 
-# HTML and CSS for React
-
 Every React component ultimately produces HTML and is styled with CSS. Therefore, you don't need to be an expert, but you do need to master the essentials.
 
 ---
